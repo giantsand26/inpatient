@@ -4,38 +4,41 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="no">
-<meta name="theme-color" content="#2563eb">
+<meta name="theme-color" content="#f7f8fa">
 <title>待住院患者名单</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
 
 <style>
 /* ========== CSS 变量 & 基础重置 ========== */
 :root {
-  --color-primary: #2563eb;
-  --color-primary-dark: #1d4ed8;
-  --color-primary-light: #dbeafe;
-  --color-danger: #dc2626;
-  --color-danger-light: #fef2f2;
-  --color-success: #16a34a;
-  --color-success-light: #f0fdf4;
-  --color-bg: #f1f5f9;
+  --color-primary: #2f63d8;
+  --color-primary-dark: #2149a6;
+  --color-primary-light: #e8efff;
+  --color-danger: #c93f4a;
+  --color-danger-light: #fff0f1;
+  --color-warning: #b76813;
+  --color-warning-light: #fff6e8;
+  --color-success: #16866a;
+  --color-success-light: #e9f8f3;
+  --color-bg: #f3f6fb;
   --color-surface: #ffffff;
-  --color-text: #1e293b;
-  --color-text-secondary: #64748b;
-  --color-text-tertiary: #94a3b8;
-  --color-border: #e2e8f0;
-  --color-border-focus: #2563eb;
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 20px;
-  --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
-  --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -2px rgba(0,0,0,0.05);
-  --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.08), 0 4px 6px -4px rgba(0,0,0,0.05);
+  --color-text: #172033;
+  --color-text-secondary: #5d6a80;
+  --color-text-tertiary: #8d99ab;
+  --color-border: #e3e9f2;
+  --color-border-focus: #2f63d8;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --shadow-sm: 0 2px 8px rgba(30, 55, 90, 0.05);
+  --shadow-md: 0 8px 22px rgba(28, 58, 105, 0.09);
+  --shadow-lg: 0 18px 48px rgba(25, 48, 86, 0.18);
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   --safe-bottom: env(safe-area-inset-bottom, 16px);
-  --header-height: 56px;
-  --bottom-bar-height: 64px;
+  --header-height: 68px;
+  --bottom-bar-height: 70px;
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -44,12 +47,20 @@ html, body {
   height: 100%;
   overflow: hidden;
   font-family: var(--font-sans);
-  background: var(--color-bg);
+  background: #eaf0f8;
   color: var(--color-text);
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
   user-select: none;
   -webkit-user-select: none;
+}
+input, textarea {
+  user-select: text;
+  -webkit-user-select: text;
+}
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 3px solid rgba(37,99,235,0.28);
+  outline-offset: 2px;
 }
 
 /* ========== 应用容器 ========== */
@@ -59,7 +70,9 @@ html, body {
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  background: var(--color-bg);
+  background:
+    radial-gradient(circle at 88% 2%, rgba(111, 154, 242, 0.12), transparent 28%),
+    linear-gradient(180deg, #f7f9fd 0%, var(--color-bg) 48%, #eef3f9 100%);
   position: relative;
   overflow: hidden;
 }
@@ -68,49 +81,79 @@ html, body {
 .header {
   flex-shrink: 0;
   height: var(--header-height);
-  background: var(--color-primary);
+  background: linear-gradient(135deg, #315fc5 0%, #2858c7 55%, #214ba9 100%);
   color: white;
   display: flex;
   align-items: center;
-  padding: 0 16px;
-  gap: 12px;
-  box-shadow: var(--shadow-md);
+  padding: 0 14px 0 16px;
+  gap: 8px;
+  box-shadow: 0 8px 24px rgba(32, 71, 157, 0.2);
   position: relative;
   z-index: 10;
 }
-.header-title {
-  font-size: 18px;
-  font-weight: 600;
-  letter-spacing: 0.5px;
+.header-brand {
   flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.brand-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  background: rgba(255,255,255,0.17);
+  border: 1px solid rgba(255,255,255,0.2);
+  font-size: 17px;
+  font-weight: 700;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.14);
+  flex-shrink: 0;
+}
+.brand-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.header-title {
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: 0.2px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.header-subtitle {
+  font-size: 11px;
+  color: rgba(255,255,255,0.7);
+  letter-spacing: 0.3px;
+}
 .header-count {
-  font-size: 13px;
-  background: rgba(255,255,255,0.2);
-  padding: 4px 10px;
-  border-radius: 12px;
-  font-weight: 500;
+  font-size: 12px;
+  background: rgba(255,255,255,0.14);
+  padding: 5px 9px;
+  border-radius: 999px;
+  font-weight: 600;
   flex-shrink: 0;
 }
 .header-btn {
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   border: none;
-  background: rgba(255,255,255,0.15);
+  background: rgba(255,255,255,0.11);
   color: white;
-  border-radius: 50%;
-  font-size: 18px;
+  border-radius: 11px;
+  font-size: 16px;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background 0.15s;
+  transition: background 0.15s, transform 0.15s;
   flex-shrink: 0;
 }
-.header-btn:active { background: rgba(255,255,255,0.3); }
+.header-btn:active { background: rgba(255,255,255,0.24); transform: scale(0.94); }
 
 /* ========== 搜索栏 ========== */
 .search-bar {
@@ -168,32 +211,30 @@ html, body {
 .tab-bar {
   flex-shrink: 0;
   display: flex;
-  background: var(--color-surface);
-  border-bottom: 1px solid var(--color-border);
+  margin: 12px 14px 8px;
+  padding: 4px;
+  background: #e8edf5;
+  border: 1px solid rgba(215, 224, 238, 0.8);
+  border-radius: 14px;
 }
 .tab-btn {
   flex: 1;
-  padding: 12px;
+  padding: 9px 12px;
   border: none;
   background: none;
   font-size: 15px;
   font-weight: 600;
   font-family: var(--font-sans);
-  color: var(--color-text-tertiary);
+  color: var(--color-text-secondary);
   cursor: pointer;
   position: relative;
-  transition: color 0.15s;
+  border-radius: 10px;
+  transition: color 0.15s, background 0.15s, box-shadow 0.15s;
 }
-.tab-btn.active { color: var(--color-primary); }
-.tab-btn.active::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 20%;
-  right: 20%;
-  height: 3px;
-  background: var(--color-primary);
-  border-radius: 2px;
+.tab-btn.active {
+  color: var(--color-primary-dark);
+  background: var(--color-surface);
+  box-shadow: 0 3px 10px rgba(39, 70, 115, 0.09);
 }
 .tab-count {
   font-size: 12px;
@@ -201,7 +242,7 @@ html, body {
   margin-left: 4px;
   padding: 2px 8px;
   border-radius: 10px;
-  background: var(--color-bg);
+  background: rgba(255,255,255,0.56);
   color: var(--color-text-secondary);
 }
 .tab-btn.active .tab-count {
@@ -209,11 +250,51 @@ html, body {
   color: var(--color-primary);
 }
 
+/* ========== 本地状态概览 ========== */
+.summary-bar {
+  flex-shrink: 0;
+  min-height: 34px;
+  margin: 0 16px 2px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+}
+.local-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.local-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-success);
+  box-shadow: 0 0 0 4px rgba(22, 134, 106, 0.09);
+}
+.summary-divider {
+  width: 1px;
+  height: 14px;
+  background: var(--color-border);
+}
+.summary-text {
+  flex: 1;
+  min-width: 0;
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.summary-text.has-alert { color: var(--color-danger); font-weight: 600; }
+
 /* ========== 主内容区 ========== */
 .main-content {
   flex: 1;
   overflow-y: auto;
-  padding: 12px 12px 20px;
+  padding: 10px 14px 20px;
   -webkit-overflow-scrolling: touch;
 }
 .main-content { padding-bottom: calc(var(--bottom-bar-height) + 20px); }
@@ -224,41 +305,65 @@ html, body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 60px 32px;
+  min-height: 340px;
+  padding: 54px 32px;
   text-align: center;
 }
 .empty-icon {
-  font-size: 64px;
-  margin-bottom: 16px;
-  opacity: 0.6;
+  width: 74px;
+  height: 74px;
+  display: grid;
+  place-items: center;
+  font-size: 36px;
+  margin-bottom: 18px;
+  border-radius: 24px;
+  background: rgba(255,255,255,0.78);
+  border: 1px solid rgba(224, 231, 241, 0.9);
+  box-shadow: var(--shadow-md);
 }
 .empty-title {
-  font-size: 17px;
-  font-weight: 600;
-  color: var(--color-text-secondary);
+  font-size: 18px;
+  font-weight: 650;
+  color: var(--color-text);
   margin-bottom: 8px;
 }
 .empty-desc {
   font-size: 14px;
   color: var(--color-text-tertiary);
-  line-height: 1.5;
+  line-height: 1.65;
 }
 
 /* ========== 患者卡片 ========== */
-.patient-list { display: flex; flex-direction: column; gap: 10px; }
+.patient-list { display: flex; flex-direction: column; gap: 11px; }
 
 .patient-card {
   background: var(--color-surface);
   border-radius: var(--radius-md);
-  padding: 14px 16px;
+  padding: 15px 15px 13px;
   box-shadow: var(--shadow-sm);
   position: relative;
   transition: transform 0.15s, box-shadow 0.15s;
   cursor: pointer;
-  border: 2px solid transparent;
+  border: 1px solid rgba(224, 231, 241, 0.95);
   display: flex;
   align-items: flex-start;
   gap: 12px;
+  overflow: hidden;
+}
+.patient-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: transparent;
+}
+.patient-card.date-overdue::before { background: var(--color-danger); }
+.patient-card.date-today::before { background: #e39b2d; }
+.patient-card.date-soon::before { background: var(--color-primary); }
+.patient-card:hover { box-shadow: var(--shadow-md); }
+.patient-card:focus-within {
+  border-color: rgba(47, 99, 216, 0.4);
+  box-shadow: 0 0 0 3px rgba(47, 99, 216, 0.08);
 }
 .patient-card:active { transform: scale(0.985); }
 .patient-card.selected {
@@ -268,7 +373,7 @@ html, body {
 .patient-card .select-check {
   width: 24px; height: 24px;
   border-radius: 50%;
-  border: 2px solid var(--color-border);
+  border: 1.5px solid #cfd8e6;
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -277,7 +382,9 @@ html, body {
   color: transparent;
   transition: all 0.15s;
   margin-top: 2px;
-  background: var(--color-bg);
+  background: #f8fafd;
+  cursor: pointer;
+  font-family: var(--font-sans);
 }
 .patient-card.selected .select-check {
   background: var(--color-primary);
@@ -288,22 +395,43 @@ html, body {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: 6px;
+  margin-bottom: 9px;
 }
 .patient-card .card-name {
-  font-size: 16px;
-  font-weight: 600;
+  font-size: 17px;
+  font-weight: 650;
   color: var(--color-text);
 }
 .patient-card .card-gender {
   font-size: 11px;
-  padding: 2px 8px;
+  padding: 3px 8px;
   border-radius: 10px;
   font-weight: 500;
   flex-shrink: 0;
 }
-.patient-card .card-gender.male { background: #dbeafe; color: #1d4ed8; }
-.patient-card .card-gender.female { background: #fce7f3; color: #be185d; }
+.patient-card .card-gender.male { background: #e6efff; color: #2759bc; }
+.patient-card .card-gender.female { background: #fbeaf3; color: #a63c72; }
+.card-meta {
+  display: flex;
+  align-items: center;
+  min-height: 25px;
+  gap: 8px;
+}
+.date-pill, .status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: #f0f3f8;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+}
+.date-pill.overdue { background: var(--color-danger-light); color: var(--color-danger); }
+.date-pill.today { background: var(--color-warning-light); color: var(--color-warning); }
+.date-pill.soon { background: var(--color-primary-light); color: var(--color-primary-dark); }
+.status-pill.notified { background: var(--color-success-light); color: var(--color-success); }
 .patient-card .card-detail {
   display: flex;
   flex-wrap: wrap;
@@ -329,12 +457,12 @@ html, body {
 }
 .patient-card .card-actions {
   display: flex;
-  gap: 4px;
-  margin-top: 8px;
+  gap: 6px;
+  margin-top: 10px;
 }
 .patient-card .card-action-btn {
   font-size: 12px;
-  padding: 6px 14px;
+  padding: 7px 12px;
   border-radius: 14px;
   border: none;
   cursor: pointer;
@@ -355,11 +483,11 @@ html, body {
 
 /* 已通知卡片：灰色 */
 .patient-card.notified {
-  opacity: 0.55;
-  background: #f8fafc;
+  opacity: 1;
+  background: #fbfcfe;
 }
-.patient-card.notified .card-name { color: var(--color-text-tertiary); }
-.patient-card.notified .card-gender { opacity: 0.5; }
+.patient-card.notified .card-name { color: var(--color-text-secondary); }
+.patient-card.notified .card-gender { opacity: 0.78; }
 
 /* 已通知操作按钮 */
 .card-action-btn.notify-btn {
@@ -378,23 +506,27 @@ html, body {
 .fab {
   position: absolute;
   bottom: calc(var(--bottom-bar-height) + 16px);
-  right: 20px;
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  background: var(--color-primary);
+  right: 16px;
+  width: auto;
+  min-width: 86px;
+  height: 46px;
+  padding: 0 17px;
+  gap: 6px;
+  border-radius: 15px;
+  background: linear-gradient(135deg, #376ee1, #2857c1);
   color: white;
   border: none;
-  font-size: 28px;
+  font-size: 17px;
+  font-weight: 650;
   cursor: pointer;
-  box-shadow: 0 4px 16px rgba(37,99,235,0.4);
+  box-shadow: 0 8px 22px rgba(41, 87, 193, 0.31);
   display: flex;
   align-items: center;
   justify-content: center;
   transition: transform 0.2s, box-shadow 0.2s;
   z-index: 20;
-  padding-bottom: 2px;
 }
+.fab-plus { font-size: 22px; line-height: 1; font-weight: 400; }
 .fab:active { transform: scale(0.92); box-shadow: 0 2px 8px rgba(37,99,235,0.3); }
 
 /* ========== 底部选择操作栏 ========== */
@@ -402,15 +534,17 @@ html, body {
   position: absolute;
   bottom: 0; left: 0; right: 0;
   height: var(--bottom-bar-height);
-  background: var(--color-surface);
-  border-top: 1px solid var(--color-border);
+  background: rgba(255,255,255,0.94);
+  border-top: 1px solid rgba(222, 229, 239, 0.95);
   display: flex;
   align-items: center;
-  padding: 0 16px;
+  padding: 0 14px;
   padding-bottom: var(--safe-bottom);
-  gap: 8px;
+  gap: 7px;
   z-index: 30;
-  box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
+  box-shadow: 0 -8px 28px rgba(36, 61, 96, 0.07);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
 }
 .bottom-bar .select-all-btn {
   font-size: 14px;
@@ -432,10 +566,10 @@ html, body {
   font-size: 14px;
   font-weight: 600;
   color: white;
-  background: var(--color-primary);
+  background: linear-gradient(135deg, #376ee1, #2b58bd);
   border: none;
-  padding: 10px 24px;
-  border-radius: 20px;
+  padding: 10px 18px;
+  border-radius: 12px;
   cursor: pointer;
   font-family: var(--font-sans);
   transition: background 0.15s;
@@ -446,11 +580,18 @@ html, body {
   color: var(--color-text-tertiary);
   cursor: not-allowed;
 }
+.bottom-bar .share-current-btn {
+  color: var(--color-primary-dark);
+  background: var(--color-primary-light);
+}
+.bottom-bar .share-current-btn:active { background: #dbe6ff; }
 
 /* ========== 弹窗遮罩 ========== */
 .modal-overlay {
   position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-  background: rgba(0,0,0,0.4);
+  background: rgba(20, 31, 52, 0.44);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   z-index: 50;
   display: flex;
   align-items: flex-end;
@@ -468,6 +609,15 @@ html, body {
   display: flex;
   flex-direction: column;
   animation: slideUp 0.3s cubic-bezier(0.4,0,0.2,1);
+  box-shadow: var(--shadow-lg);
+}
+.modal-panel::before {
+  content: '';
+  width: 38px;
+  height: 4px;
+  border-radius: 999px;
+  background: #d8dfe9;
+  margin: 9px auto -3px;
 }
 @keyframes slideUp {
   from { transform: translateY(100%); }
@@ -476,11 +626,11 @@ html, body {
 .modal-header {
   display: flex;
   align-items: center;
-  padding: 16px 20px;
+  padding: 15px 20px;
   border-bottom: 1px solid var(--color-border);
   gap: 12px;
 }
-.modal-title { font-size: 17px; font-weight: 600; flex: 1; }
+.modal-title { font-size: 17px; font-weight: 650; flex: 1; }
 .modal-close {
   width: 32px; height: 32px;
   border-radius: 50%;
@@ -521,7 +671,7 @@ html, body {
   font-size: 15px;
   font-family: var(--font-sans);
   color: var(--color-text);
-  background: var(--color-bg);
+  background: #f8fafd;
   transition: border-color 0.2s;
   outline: none;
   -webkit-appearance: none;
@@ -557,6 +707,90 @@ html, body {
 }
 .form-error.visible { display: block; }
 
+.data-note {
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary-light);
+  color: #1e40af;
+  font-size: 13px;
+  line-height: 1.6;
+  margin-bottom: 16px;
+}
+.data-actions {
+  display: grid;
+  gap: 10px;
+}
+.data-action {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+  font-family: var(--font-sans);
+}
+.data-action:active { background: var(--color-bg); }
+.data-action-icon { font-size: 24px; }
+.data-action-copy { flex: 1; }
+.data-action-title {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 3px;
+}
+.data-action-desc {
+  display: block;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.parse-result-intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+.parse-result-hint {
+  color: var(--color-warning);
+  font-size: 11px;
+}
+.parse-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: #f8fafd;
+  border: 1px solid var(--color-border);
+  border-radius: 11px;
+  padding: 11px 12px;
+  margin-bottom: 8px;
+  cursor: pointer;
+}
+.parse-item.is-duplicate {
+  background: var(--color-warning-light);
+  border-color: #f0d8ad;
+}
+.parse-item input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--color-primary);
+}
+.parse-name { font-weight: 650; }
+.parse-detail { font-size: 12px; color: var(--color-text-secondary); }
+.parse-warning {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--color-warning);
+  font-weight: 600;
+}
+
 .modal-footer {
   padding: 12px 20px;
   padding-bottom: calc(12px + var(--safe-bottom));
@@ -577,7 +811,7 @@ html, body {
   letter-spacing: 0.3px;
 }
 .btn-primary {
-  background: var(--color-primary);
+  background: linear-gradient(135deg, #376ee1, #2b58bd);
   color: white;
 }
 .btn-primary:active { background: var(--color-primary-dark); }
@@ -638,24 +872,387 @@ html, body {
   top: 20px;
   left: 50%;
   transform: translateX(-50%) translateY(-120px);
-  background: #1e293b;
+  background: rgba(23, 32, 51, 0.96);
   color: white;
-  padding: 10px 20px;
-  border-radius: 20px;
+  min-height: 44px;
+  padding: 8px 10px 8px 16px;
+  border-radius: 14px;
   font-size: 14px;
   font-weight: 500;
   z-index: 70;
-  pointer-events: none;
+  pointer-events: auto;
   transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
   white-space: nowrap;
   box-shadow: var(--shadow-lg);
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 .toast.show { transform: translateX(-50%) translateY(0); }
+.toast-action {
+  border: none;
+  border-radius: 9px;
+  background: rgba(255,255,255,0.14);
+  color: #fff;
+  padding: 7px 10px;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+.toast-action:active { background: rgba(255,255,255,0.24); }
 
 /* ========== 响应式微调 ========== */
 @media (min-width: 481px) {
   .app { border-left: 1px solid var(--color-border); border-right: 1px solid var(--color-border); }
   .modal-panel { border-radius: var(--radius-xl); margin: auto auto 0; max-height: 80vh; }
+}
+@media (max-width: 420px) {
+  .header-count { display: none; }
+}
+@media (max-width: 380px) {
+  .header { padding: 0 12px; gap: 8px; }
+  .bottom-bar { padding-left: 8px; padding-right: 8px; gap: 4px; }
+  .bottom-bar .share-selected-btn { padding-left: 14px; padding-right: 14px; }
+}
+
+/* ========== 2026 精简视觉系统：更像长期使用的工具，而非展示型页面 ========== */
+:root {
+  --color-primary: #356fda;
+  --color-primary-dark: #2455b5;
+  --color-primary-light: #edf3ff;
+  --color-danger: #c43d45;
+  --color-danger-light: #fff0f1;
+  --color-warning: #ad651c;
+  --color-warning-light: #fff6e9;
+  --color-success: #16836d;
+  --color-success-light: #eaf7f3;
+  --color-bg: #f4f6f8;
+  --color-surface: #ffffff;
+  --color-text: #202124;
+  --color-text-secondary: #5f6368;
+  --color-text-tertiary: #8a9098;
+  --color-border: #e1e5ea;
+  --header-height: auto;
+  --bottom-bar-height: 64px;
+}
+
+html, body { background: #e9edf2; }
+
+.app {
+  background: #f7f8fa;
+  box-shadow: 0 0 0 1px rgba(23, 26, 31, 0.04);
+}
+
+.header {
+  height: auto;
+  display: block;
+  padding: 20px 18px 12px;
+  color: var(--color-text);
+  background: rgba(249, 250, 252, 0.97);
+  border-bottom: 1px solid var(--color-border);
+  box-shadow: none;
+}
+.header-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.header-brand {
+  align-items: flex-start;
+  gap: 0;
+}
+.brand-mark { display: none; }
+.brand-copy { gap: 3px; }
+.header-title {
+  font-size: 27px;
+  line-height: 1.2;
+  font-weight: 720;
+  letter-spacing: -0.6px;
+}
+.header-subtitle {
+  color: var(--color-text-tertiary);
+  font-size: 12px;
+  letter-spacing: 0;
+}
+.header-count {
+  display: inline;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+}
+.header-tools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 17px;
+}
+.header-btn {
+  width: auto;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  font-weight: 550;
+}
+.header-btn:hover { background: #edf2fa; color: var(--color-primary-dark); }
+.header-btn:active { background: #e3ebf7; transform: none; }
+.header-btn + .header-btn { margin-left: 1px; }
+
+.fab {
+  position: static;
+  width: auto;
+  min-width: 70px;
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 9px;
+  background: var(--color-primary);
+  box-shadow: none;
+  font-size: 14px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+.fab-plus { font-size: 18px; }
+.fab:active { transform: none; background: var(--color-primary-dark); box-shadow: none; }
+
+.search-bar {
+  padding: 10px 18px;
+  background: var(--color-bg);
+}
+.search-input-wrap {
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+  background: var(--color-surface);
+}
+.search-input-wrap:focus-within {
+  border-color: #aab8dc;
+  box-shadow: 0 0 0 3px rgba(40, 88, 199, 0.08);
+}
+.search-input-wrap .icon { color: var(--color-text-tertiary); font-size: 14px; }
+
+.tab-bar {
+  gap: 22px;
+  margin: 0;
+  padding: 0 18px;
+  border: none;
+  border-radius: 0;
+  background: var(--color-bg);
+}
+.tab-btn {
+  flex: none;
+  padding: 14px 0 11px;
+  border-radius: 0;
+  color: var(--color-text-tertiary);
+  font-size: 14px;
+  font-weight: 600;
+}
+.tab-btn.active {
+  color: var(--color-primary-dark);
+  background: none;
+  box-shadow: inset 0 -2px 0 var(--color-primary);
+}
+.tab-count,
+.tab-btn.active .tab-count {
+  margin-left: 5px;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font-size: 12px;
+}
+
+.summary-bar {
+  min-height: 42px;
+  margin: 0;
+  padding: 0 18px;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-tertiary);
+}
+.local-status { font-weight: 500; }
+.local-status-dot {
+  width: 6px;
+  height: 6px;
+  box-shadow: none;
+}
+.summary-text { color: var(--color-text-secondary); }
+
+.main-content {
+  padding: 8px 14px calc(var(--bottom-bar-height) + 24px);
+}
+
+.patient-list {
+  display: block;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface);
+}
+.patient-card {
+  min-height: 116px;
+  padding: 16px 14px;
+  gap: 12px;
+  overflow: visible;
+  border: none;
+  border-bottom: 1px solid var(--color-border);
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--color-surface);
+}
+.patient-card:last-child { border-bottom: none; }
+.patient-card::before { display: none; }
+.patient-card:hover { box-shadow: none; background: #fbfbfa; }
+.patient-card:active { transform: none; background: #f3f6fb; }
+.patient-card:focus-within {
+  border-color: var(--color-border);
+  box-shadow: none;
+}
+.patient-card.selected {
+  border-color: var(--color-border);
+  background: #eef4ff;
+}
+.patient-card .select-check {
+  width: 21px;
+  height: 21px;
+  margin-top: 1px;
+  border: 1.5px solid #c9ccd0;
+  background: transparent;
+}
+.patient-card .card-header {
+  gap: 7px;
+  margin-bottom: 7px;
+}
+.patient-card .card-name {
+  font-size: 16px;
+  line-height: 1.35;
+  font-weight: 650;
+  letter-spacing: -0.1px;
+}
+.patient-card .card-gender,
+.patient-card .card-gender.male,
+.patient-card .card-gender.female {
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-text-tertiary);
+  font-size: 12px;
+  font-weight: 400;
+}
+.patient-card .card-gender::before {
+  content: "·";
+  margin-right: 7px;
+  color: #c4c6c9;
+}
+.card-meta { min-height: 20px; }
+.date-pill,
+.date-pill.overdue,
+.date-pill.today,
+.date-pill.soon,
+.status-pill.notified {
+  gap: 7px;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+}
+.date-pill::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #b8bbc0;
+}
+.date-pill.overdue::before { background: var(--color-danger); }
+.date-pill.today::before { background: #d78b22; }
+.date-pill.soon::before { background: var(--color-primary); }
+.status-pill.notified::before {
+  content: "·";
+  color: #c4c6c9;
+}
+.patient-card .card-actions {
+  gap: 16px;
+  margin-top: 12px;
+}
+.patient-card .card-action-btn,
+.card-action-btn.notify-btn,
+.card-action-btn.undo-btn,
+.card-action-btn.edit-btn {
+  min-height: 28px;
+  padding: 4px 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  font-weight: 550;
+}
+.card-action-btn.notify-btn { color: var(--color-primary); }
+.card-action-btn.undo-btn { color: var(--color-warning); }
+.card-action-btn:hover { text-decoration: underline; }
+.patient-card.notified { background: #fafbfc; }
+.patient-card.notified .card-name { color: #4f545b; }
+
+.empty-state {
+  min-height: 310px;
+  padding: 48px 32px;
+}
+.empty-icon {
+  width: 52px;
+  height: 52px;
+  margin-bottom: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-surface);
+  box-shadow: none;
+  font-size: 23px;
+  filter: grayscale(1);
+}
+.empty-title { font-size: 17px; }
+
+.bottom-bar {
+  height: var(--bottom-bar-height);
+  padding: 0 14px var(--safe-bottom);
+  border-top: 1px solid var(--color-border);
+  background: rgba(250, 251, 253, 0.97);
+  box-shadow: none;
+}
+.bottom-bar .select-all-btn {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  font-weight: 550;
+}
+.bottom-bar .selected-count {
+  color: var(--color-text-tertiary);
+  font-size: 12px;
+}
+.bottom-bar .share-selected-btn {
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--color-primary);
+  font-size: 13px;
+}
+.bottom-bar .share-selected-btn:disabled { display: none; }
+.bottom-bar .share-current-btn,
+.bottom-bar .share-current-btn:disabled {
+  display: block;
+  background: transparent;
+  color: var(--color-text-secondary);
+  border: 1px solid #d9dad6;
+}
+.bottom-bar.has-selection .share-current-btn { display: none; }
+
+@media (max-width: 420px) {
+  .header-count { display: inline; }
+}
+@media (max-width: 380px) {
+  .header { padding: 18px 14px 11px; }
+  .header-title { font-size: 25px; }
+  .header-tools { margin-top: 14px; }
+  .header-btn { padding: 0 8px; }
+  .tab-bar, .summary-bar { padding-left: 14px; padding-right: 14px; }
 }
 </style>
 </head>
@@ -664,10 +1261,20 @@ html, body {
 <div class="app" id="app">
   <!-- 顶部导航 -->
   <header class="header">
-    <span class="header-title">📋 待住院患者名单</span>
-    <span class="header-count" id="headerCount">0 人</span>
-    <button class="header-btn" id="btnSearch" title="搜索">🔍</button>
-    <button class="header-btn" id="btnParse" title="粘贴解析">📋</button>
+    <div class="header-main">
+      <div class="header-brand">
+        <div class="brand-copy">
+          <span class="header-title">待住院</span>
+          <span class="header-subtitle"><span class="header-count" id="headerCount">0 人</span> · 本地名单</span>
+        </div>
+      </div>
+      <button class="fab" id="fab" title="添加患者" aria-label="添加患者"><span class="fab-plus">＋</span>新增</button>
+    </div>
+    <div class="header-tools" aria-label="名单工具">
+      <button class="header-btn" id="btnSearch" title="搜索" aria-label="搜索">搜索</button>
+      <button class="header-btn" id="btnParse" title="粘贴解析" aria-label="粘贴解析">批量录入</button>
+      <button class="header-btn" id="btnData" title="数据备份" aria-label="数据备份">数据</button>
+    </div>
   </header>
 
   <!-- 搜索栏 -->
@@ -675,7 +1282,7 @@ html, body {
     <div class="search-input-wrap">
       <span class="icon">🔍</span>
       <input type="text" class="search-input" id="searchInput" placeholder="按姓名搜索...">
-      <button class="search-clear" id="searchClear">✕</button>
+      <button class="search-clear" id="searchClear" aria-label="清空搜索">✕</button>
     </div>
   </div>
 
@@ -685,18 +1292,22 @@ html, body {
     <button class="tab-btn" id="tabNotified">已通知<span class="tab-count" id="notifiedCount">0</span></button>
   </div>
 
+  <!-- 本地状态与日期概览 -->
+  <div class="summary-bar" aria-live="polite">
+    <span class="local-status"><span class="local-status-dot"></span>仅存本机</span>
+    <span class="summary-divider"></span>
+    <span class="summary-text" id="summaryText">暂无待通知患者</span>
+  </div>
+
   <!-- 主内容区 -->
   <main class="main-content" id="mainContent"></main>
-
-  <!-- 添加按钮 -->
-  <button class="fab" id="fab" title="添加患者">+</button>
 
   <!-- 底部选择操作栏 -->
   <div class="bottom-bar" id="bottomBar">
     <button class="select-all-btn" id="selectAllBtn">全选</button>
     <span class="selected-count" id="selectedCount">已选 0 人</span>
-    <button class="share-selected-btn" id="shareSelectedBtn" disabled>分享已选</button>
-    <button class="share-selected-btn" id="shareAllBtn2" style="flex:0.8;">分享全部</button>
+    <button class="share-selected-btn" id="shareSelectedBtn" disabled>复制已选</button>
+    <button class="share-selected-btn share-current-btn" id="shareAllBtn2" style="flex:0.8;">复制本栏</button>
   </div>
 </div>
 
@@ -705,7 +1316,7 @@ html, body {
   <div class="modal-panel" id="parsePanel">
     <div class="modal-header">
       <span class="modal-title">📋 粘贴微信聊天内容</span>
-      <button class="modal-close" id="parseClose">✕</button>
+      <button class="modal-close" id="parseClose" aria-label="关闭粘贴解析">✕</button>
     </div>
     <div class="modal-body">
       <div class="form-group">
@@ -718,12 +1329,44 @@ html, body {
   </div>
 </div>
 
+<!-- 本地数据备份弹窗 -->
+<div class="modal-overlay" id="dataOverlay" style="display:none;">
+  <div class="modal-panel">
+    <div class="modal-header">
+      <span class="modal-title">💾 本地数据备份</span>
+      <button class="modal-close" id="dataClose" aria-label="关闭数据备份">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="data-note">
+        数据不会上传。备份文件会保存在你选择的位置；恢复时只读取你选中的本地 JSON 文件。
+      </div>
+      <div class="data-actions">
+        <button class="data-action" id="btnExport">
+          <span class="data-action-icon">⬇️</span>
+          <span class="data-action-copy">
+            <span class="data-action-title">导出备份</span>
+            <span class="data-action-desc">建议每次批量更新后保存一份</span>
+          </span>
+        </button>
+        <button class="data-action" id="btnImport">
+          <span class="data-action-icon">⬆️</span>
+          <span class="data-action-copy">
+            <span class="data-action-title">导入并合并</span>
+            <span class="data-action-desc">相同记录会更新，不会清空现有名单</span>
+          </span>
+        </button>
+      </div>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
+    </div>
+  </div>
+</div>
+
 <!-- 添加/编辑弹窗 -->
 <div class="modal-overlay" id="modalOverlay" style="display:none;">
   <div class="modal-panel" id="modalPanel">
     <div class="modal-header">
       <span class="modal-title" id="modalTitle">添加患者</span>
-      <button class="modal-close" id="modalClose">✕</button>
+      <button class="modal-close" id="modalClose" aria-label="关闭患者编辑">✕</button>
     </div>
     <div class="modal-body">
       <div class="form-group">
@@ -735,6 +1378,7 @@ html, body {
         <div class="form-group">
           <label class="form-label">性别</label>
           <select class="form-select" id="fGender">
+            <option value="">未填写</option>
             <option value="男">男</option>
             <option value="女">女</option>
           </select>
@@ -762,6 +1406,7 @@ html, body {
 <script>
 // ==================== 数据管理（本地存储） ====================
 const STORAGE_KEY = 'inpatient_data';
+const BACKUP_VERSION = 1;
 let patients = [];
 let currentTab = 'pending';
 let editingId = null;
@@ -770,16 +1415,55 @@ let selectedIds = new Set();
 async function loadData() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    patients = raw ? JSON.parse(raw) : [];
-  } catch (e) { patients = []; }
+    const parsed = raw ? JSON.parse(raw) : [];
+    patients = Array.isArray(parsed) ? parsed.map(normalizePatient).filter(Boolean) : [];
+  } catch (e) {
+    patients = [];
+    showStorageWarning();
+  }
 }
 
 async function saveData() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(patients));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(patients));
+    return true;
+  } catch (e) {
+    showToast('保存失败，请先导出备份并检查浏览器空间');
+    return false;
+  }
 }
 
 function generateId() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+}
+
+function normalizePatient(value) {
+  if (!value || typeof value !== 'object') return null;
+  const name = typeof value.name === 'string' ? value.name.trim().slice(0, 30) : '';
+  if (!name) return null;
+  const admissionDate = typeof value.admissionDate === 'string' && isValidDateString(value.admissionDate)
+    ? value.admissionDate
+    : '';
+  return {
+    id: typeof value.id === 'string' && value.id ? value.id : generateId(),
+    name,
+    gender: value.gender === '男' || value.gender === '女' ? value.gender : '',
+    admissionDate,
+    notified: value.notified === true,
+    createdAt: typeof value.createdAt === 'string' ? value.createdAt : new Date().toISOString(),
+    notifiedAt: value.notified === true && typeof value.notifiedAt === 'string' ? value.notifiedAt : '',
+  };
+}
+
+function isValidDateString(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split('-').map(Number);
+  const date = new Date(year, month - 1, day);
+  return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
+}
+
+function showStorageWarning() {
+  setTimeout(() => showToast('本地数据读取失败，请从备份恢复'), 0);
 }
 
 // ==================== DOM 引用 ====================
@@ -789,6 +1473,7 @@ const $$ = (sel) => document.querySelectorAll(sel);
 const app = $('#app');
 const mainContent = $('#mainContent');
 const headerCount = $('#headerCount');
+const summaryText = $('#summaryText');
 const searchBar = $('#searchBar');
 const searchInput = $('#searchInput');
 const searchClear = $('#searchClear');
@@ -809,25 +1494,41 @@ const errName = $('#errName');
 
 // ==================== Toast ====================
 let toastTimer;
-function showToast(msg) {
+function showToast(msg, options = {}) {
   clearTimeout(toastTimer);
-  toast.textContent = msg;
+  toast.replaceChildren();
+  const message = document.createElement('span');
+  message.textContent = msg;
+  toast.appendChild(message);
+  if (options.actionLabel && typeof options.onAction === 'function') {
+    const action = document.createElement('button');
+    action.className = 'toast-action';
+    action.textContent = options.actionLabel;
+    action.addEventListener('click', function() {
+      clearTimeout(toastTimer);
+      toast.classList.remove('show');
+      Promise.resolve()
+        .then(() => options.onAction())
+        .catch(() => showToast('撤销失败，请重试'));
+    });
+    toast.appendChild(action);
+  }
   toast.classList.add('show');
-  toastTimer = setTimeout(() => toast.classList.remove('show'), 2000);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), options.duration || (options.actionLabel ? 6000 : 2500));
 }
 
 // ==================== 确认对话框 ====================
-function showConfirm(title, desc, onConfirm) {
+function showConfirm(title, desc, onConfirm, options = {}) {
   const container = $('#confirmContainer');
   container.innerHTML = `
     <div class="confirm-overlay" id="confirmOverlay">
       <div class="confirm-dialog">
-        <div class="confirm-icon">⚠️</div>
+        <div class="confirm-icon">${options.icon || '⚠️'}</div>
         <div class="confirm-title">${title}</div>
         <div class="confirm-desc">${desc}</div>
         <div class="confirm-actions">
           <button class="btn btn-secondary" id="confirmCancel">取消</button>
-          <button class="btn btn-danger" id="confirmOk">确认删除</button>
+          <button class="btn ${options.primary ? 'btn-primary' : 'btn-danger'}" id="confirmOk">${options.confirmText || '确认删除'}</button>
         </div>
       </div>
     </div>`;
@@ -852,7 +1553,15 @@ function getFilteredPatients() {
   if (query) {
     list = list.filter(p => p.name.toLowerCase().includes(query));
   }
-  return list;
+  return [...list].sort((a, b) => {
+    if (currentTab === 'notified') {
+      return (b.notifiedAt || b.createdAt || '').localeCompare(a.notifiedAt || a.createdAt || '');
+    }
+    if (a.admissionDate && b.admissionDate) return a.admissionDate.localeCompare(b.admissionDate);
+    if (a.admissionDate) return -1;
+    if (b.admissionDate) return 1;
+    return (b.createdAt || '').localeCompare(a.createdAt || '');
+  });
 }
 
 function renderList() {
@@ -863,20 +1572,29 @@ function renderList() {
   headerCount.textContent = patients.length + ' 人';
   document.getElementById('pendingCount').textContent = pendingNum;
   document.getElementById('notifiedCount').textContent = notifiedNum;
+  updateSummary();
 
   if (patients.length === 0) {
     mainContent.innerHTML = `
       <div class="empty-state">
         <div class="empty-icon">📋</div>
         <div class="empty-title">还没有记录</div>
-        <div class="empty-desc">点击右下角的 <strong>+</strong> 按钮<br>添加第一位待住院患者</div>
+        <div class="empty-desc">点击右上角的“新增”<br>添加第一位待住院患者</div>
       </div>`;
-  } else if (filtered.length === 0) {
+  } else if (filtered.length === 0 && searchInput.value.trim()) {
     mainContent.innerHTML = `
       <div class="empty-state">
         <div class="empty-icon">🔍</div>
         <div class="empty-title">没有找到匹配的患者</div>
         <div class="empty-desc">尝试换个关键词搜索</div>
+      </div>`;
+  } else if (filtered.length === 0) {
+    const isPending = currentTab === 'pending';
+    mainContent.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">${isPending ? '✅' : '🗂️'}</div>
+        <div class="empty-title">${isPending ? '待通知名单已清空' : '还没有已通知记录'}</div>
+        <div class="empty-desc">${isPending ? '新的待住院患者会显示在这里' : '标记“已通知”后会自动归档到这里'}</div>
       </div>`;
   } else {
     mainContent.innerHTML = `<div class="patient-list">${filtered.map(p => renderCard(p)).join('')}</div>`;
@@ -910,23 +1628,30 @@ function renderCard(p) {
   const selectedClass = selectedIds.has(p.id) ? ' selected' : '';
   const notifiedClass = p.notified ? ' notified' : '';
   const genderClass = p.gender === '女' ? 'female' : 'male';
-  const dateDisplay = p.admissionDate ? formatDate(p.admissionDate) : '';
+  const dateInfo = getDateStatus(p.admissionDate);
+  const dateClass = !p.notified && dateInfo.cardClass ? ' ' + dateInfo.cardClass : '';
   const cardActions = p.notified
     ? `<div class="card-actions">
-        <button class="card-action-btn undo-btn" data-id="${p.id}">↩ 撤销</button>
+        <button class="card-action-btn undo-btn" data-id="${p.id}">↩ 移回待通知</button>
+        <button class="card-action-btn edit-btn" data-id="${p.id}" aria-label="编辑${escHtml(p.name)}">编辑</button>
       </div>`
     : `<div class="card-actions">
-        <button class="card-action-btn notify-btn" data-id="${p.id}">✅ 已通知</button>
-        <button class="card-action-btn edit-btn" data-id="${p.id}">✏️</button>
+        <button class="card-action-btn notify-btn" data-id="${p.id}">✓ 标记已通知</button>
+        <button class="card-action-btn edit-btn" data-id="${p.id}" aria-label="编辑${escHtml(p.name)}">编辑</button>
       </div>`;
   return `
-    <div class="patient-card${selectedClass}${notifiedClass}" data-id="${p.id}">
-      <div class="select-check">✓</div>
+    <div class="patient-card${selectedClass}${notifiedClass}${dateClass}" data-id="${p.id}">
+      <button class="select-check" aria-label="选择${escHtml(p.name)}">✓</button>
       <div class="card-body">
         <div class="card-header">
           <span class="card-name">${escHtml(p.name)}</span>
-          <span class="card-gender ${genderClass}">${p.gender || '男'}</span>
-          ${dateDisplay ? `<span style="font-size:12px;color:var(--color-text-tertiary);margin-left:auto;">📅 ${dateDisplay}</span>` : ''}
+          ${p.gender ? `<span class="card-gender ${genderClass}">${p.gender}</span>` : ''}
+        </div>
+        <div class="card-meta">
+          ${p.admissionDate
+            ? `<span class="date-pill ${p.notified ? '' : dateInfo.kind}">${dateInfo.label}</span>`
+            : `<span class="date-pill">日期未填写</span>`}
+          ${p.notified ? '<span class="status-pill notified">已通知</span>' : ''}
         </div>
         ${cardActions}
       </div>
@@ -945,23 +1670,85 @@ function formatDate(dateStr) {
   return parts[1] + '月' + parts[2] + '日';
 }
 
+function getDateStatus(dateStr, now = new Date()) {
+  if (!isValidDateString(dateStr)) return { kind: '', cardClass: '', label: '日期未填写', diffDays: null };
+  const [year, month, day] = dateStr.split('-').map(Number);
+  const targetUtc = Date.UTC(year, month - 1, day);
+  const todayUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  const diffDays = Math.round((targetUtc - todayUtc) / 86400000);
+  if (diffDays < 0) {
+    return { kind: 'overdue', cardClass: 'date-overdue', label: '已逾期 ' + Math.abs(diffDays) + ' 天', diffDays };
+  }
+  if (diffDays === 0) return { kind: 'today', cardClass: 'date-today', label: '今天入院', diffDays };
+  if (diffDays === 1) return { kind: 'soon', cardClass: 'date-soon', label: '明天入院', diffDays };
+  if (diffDays <= 7) {
+    return { kind: 'soon', cardClass: 'date-soon', label: formatDate(dateStr) + ' · ' + diffDays + ' 天后', diffDays };
+  }
+  return { kind: '', cardClass: '', label: formatDate(dateStr), diffDays };
+}
+
+function updateSummary() {
+  if (currentTab === 'notified') {
+    summaryText.textContent = notifiedNumText();
+    summaryText.classList.remove('has-alert');
+    return;
+  }
+  const pending = patients.filter(patient => !patient.notified);
+  const statuses = pending.map(patient => getDateStatus(patient.admissionDate));
+  const overdue = statuses.filter(status => status.diffDays !== null && status.diffDays < 0).length;
+  const today = statuses.filter(status => status.diffDays === 0).length;
+  const soon = statuses.filter(status => status.diffDays > 0 && status.diffDays <= 7).length;
+  const undated = statuses.filter(status => status.diffDays === null).length;
+  const parts = [];
+  if (overdue) parts.push('逾期 ' + overdue);
+  if (today) parts.push('今日 ' + today);
+  if (soon) parts.push('7 天内 ' + soon);
+  if (!parts.length && undated) parts.push('未填日期 ' + undated);
+  summaryText.textContent = parts.length ? parts.join(' · ') : '暂无待通知患者';
+  summaryText.classList.toggle('has-alert', overdue > 0);
+}
+
+function notifiedNumText() {
+  const count = patients.filter(patient => patient.notified).length;
+  return count ? '已通知归档 ' + count + ' 人' : '还没有已通知记录';
+}
+
 // ==================== 已通知标记 ====================
 async function markNotified(id) {
   const p = patients.find(p => p.id === id);
   if (!p) return;
+  const previousNotified = p.notified;
+  const previousNotifiedAt = p.notifiedAt;
   p.notified = true;
-  await saveData();
+  p.notifiedAt = new Date().toISOString();
+  selectedIds.delete(id);
+  if (!await saveData()) {
+    p.notified = previousNotified;
+    p.notifiedAt = previousNotifiedAt;
+    return;
+  }
   renderList();
-  showToast('✅ 已标记为已通知');
+  showToast('已移入“已通知”', {
+    actionLabel: '撤销',
+    onAction: () => undoNotified(id, true),
+  });
 }
 
-async function undoNotified(id) {
+async function undoNotified(id, fromToast = false) {
   const p = patients.find(p => p.id === id);
   if (!p) return;
+  const previousNotified = p.notified;
+  const previousNotifiedAt = p.notifiedAt;
   p.notified = false;
-  await saveData();
+  p.notifiedAt = '';
+  selectedIds.delete(id);
+  if (!await saveData()) {
+    p.notified = previousNotified;
+    p.notifiedAt = previousNotifiedAt;
+    return;
+  }
   renderList();
-  showToast('↩ 已撤销，回到待通知');
+  showToast(fromToast ? '已撤销通知状态' : '已移回待通知');
 }
 
 // ==================== 标签切换 ====================
@@ -999,7 +1786,7 @@ function clearSelection() {
 function updateSelectionUI() {
   const count = selectedIds.size;
   bottomBar.classList.add('active');
-  fab.classList.add('shifted');
+  bottomBar.classList.toggle('has-selection', count > 0);
   if (count > 0) {
     selectedCount.textContent = '已选 ' + count + ' 人';
     shareSelectedBtn.disabled = false;
@@ -1024,22 +1811,23 @@ $('#selectAllBtn').onclick = function() {
 shareSelectedBtn.onclick = function() {
   if (selectedIds.size === 0) return;
   const selected = patients.filter(p => selectedIds.has(p.id));
-  doShare(selected);
+  doShare(selected, currentTab);
   clearSelection();
 };
 
-// 分享全部
+// 分享当前标签页（会尊重当前搜索条件）
 $('#shareAllBtn2').onclick = function() {
-  if (patients.length === 0) { showToast('没有可分享的患者'); return; }
-  doShare(patients);
+  const visiblePatients = getFilteredPatients();
+  if (visiblePatients.length === 0) { showToast('当前列表没有可分享的患者'); return; }
+  doShare(visiblePatients, currentTab);
   clearSelection();
 };
 
 // ==================== 分享逻辑 ====================
-function formatShareText(list) {
+function formatShareText(list, tab = 'pending') {
   const now = new Date();
   const dateStr = now.getFullYear() + '年' + (now.getMonth()+1) + '月' + now.getDate() + '日';
-  let text = '【待住院患者名单】\n';
+  let text = tab === 'notified' ? '【已通知患者名单】\n' : '【待住院患者名单】\n';
   text += '━━━━━━━━━━━━━━━━\n';
   list.forEach((p, i) => {
     text += '姓名：' + p.name;
@@ -1053,8 +1841,8 @@ function formatShareText(list) {
   return text;
 }
 
-async function doShare(list) {
-  const text = formatShareText(list);
+async function doShare(list, tab) {
+  const text = formatShareText(list, tab);
 
   // 直接复制到剪贴板
   try {
@@ -1078,7 +1866,7 @@ async function doShare(list) {
 // ==================== 弹窗 - 添加/编辑 ====================
 function resetForm() {
   fName.value = '';
-  fGender.value = '男';
+  fGender.value = '';
   fAdmissionDate.value = '';
   errName.classList.remove('visible');
 }
@@ -1099,7 +1887,7 @@ function openEditModal(id) {
   modalTitle.textContent = '编辑患者信息';
   btnDelete.style.display = 'block';
   fName.value = p.name || '';
-  fGender.value = p.gender || '男';
+  fGender.value = p.gender || '';
   fAdmissionDate.value = p.admissionDate || '';
   errName.classList.remove('visible');
   modalOverlay.style.display = 'flex';
@@ -1116,7 +1904,6 @@ function getFormData() {
     name: fName.value.trim(),
     gender: fGender.value,
     admissionDate: fAdmissionDate.value,
-    notified: false,
   };
 }
 
@@ -1127,30 +1914,67 @@ function validateForm(data) {
   return valid;
 }
 
+function normalizeName(value) {
+  return String(value || '').replace(/\s+/g, '').toLowerCase();
+}
+
+function findDuplicatePatient(data, excludeId = null, list = patients) {
+  const normalized = normalizeName(data.name);
+  if (!normalized) return null;
+  return list.find(patient =>
+    patient.id !== excludeId &&
+    !patient.notified &&
+    normalizeName(patient.name) === normalized
+  ) || null;
+}
+
 // ==================== 保存 / 删除 ====================
 $('#btnSave').onclick = async function() {
   const data = getFormData();
   if (!validateForm(data)) return;
+  const duplicate = findDuplicatePatient(data, editingId);
+  if (duplicate) {
+    const dateHint = duplicate.admissionDate ? '，预计 ' + formatDate(duplicate.admissionDate) + ' 入院' : '，尚未填写入院日期';
+    showConfirm(
+      '发现同名患者',
+      '待通知名单中已有 <strong>' + escHtml(duplicate.name) + '</strong>' + dateHint + '。请核对是否为重复记录。',
+      () => commitPatient(data),
+      { icon: '👥', confirmText: '仍然保存', primary: true }
+    );
+    return;
+  }
+  await commitPatient(data);
+};
+
+async function commitPatient(data) {
+  const previousPatients = patients.map(patient => ({ ...patient }));
+  let successMessage = '';
 
   if (editingId) {
     const idx = patients.findIndex(p => p.id === editingId);
     if (idx !== -1) {
       patients[idx] = { ...patients[idx], ...data };
-      showToast('✅ 已更新');
+      successMessage = '✅ 已更新';
     }
   } else {
     patients.unshift({
       id: generateId(),
       ...data,
+      notified: false,
       createdAt: new Date().toISOString(),
+      notifiedAt: '',
     });
-    showToast('✅ 已添加');
+    successMessage = '✅ 已添加';
   }
 
-  await saveData();
+  if (!await saveData()) {
+    patients = previousPatients;
+    return;
+  }
   closeModal();
   renderList();
-};
+  showToast(successMessage);
+}
 
 $('#btnCancel').onclick = closeModal;
 $('#modalClose').onclick = closeModal;
@@ -1159,19 +1983,111 @@ modalOverlay.onclick = function(e) {
   if (e.target === modalOverlay) closeModal();
 };
 
+// ==================== 本地备份 / 恢复 ====================
+const dataOverlay = $('#dataOverlay');
+const importFile = $('#importFile');
+
+$('#btnData').onclick = function() {
+  dataOverlay.style.display = 'flex';
+};
+
+function closeDataModal() {
+  dataOverlay.style.display = 'none';
+  importFile.value = '';
+}
+
+$('#dataClose').onclick = closeDataModal;
+dataOverlay.onclick = function(e) {
+  if (e.target === dataOverlay) closeDataModal();
+};
+
+$('#btnExport').onclick = function() {
+  const backup = {
+    app: 'inpatient',
+    version: BACKUP_VERSION,
+    exportedAt: new Date().toISOString(),
+    patients,
+  };
+  const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  const today = new Date().toISOString().slice(0, 10);
+  link.href = url;
+  link.download = 'inpatient-backup-' + today + '.json';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast('✅ 备份文件已生成，请妥善保管');
+};
+
+$('#btnImport').onclick = function() {
+  importFile.click();
+};
+
+importFile.onchange = async function() {
+  const file = importFile.files && importFile.files[0];
+  if (!file) return;
+  try {
+    if (file.size > 2 * 1024 * 1024) throw new Error('backup too large');
+    const parsed = JSON.parse(await file.text());
+    const source = Array.isArray(parsed) ? parsed : parsed && parsed.patients;
+    if (!Array.isArray(source)) throw new Error('invalid backup');
+    if (source.length > 5000) throw new Error('too many records');
+    const imported = source.map(normalizePatient).filter(Boolean);
+    if (source.length > 0 && imported.length === 0) throw new Error('empty valid backup');
+
+    const merged = new Map(patients.map(patient => [patient.id, patient]));
+    imported.forEach(patient => merged.set(patient.id, patient));
+    const previousPatients = patients;
+    patients = [...merged.values()];
+    if (!await saveData()) {
+      patients = previousPatients;
+      return;
+    }
+    closeDataModal();
+    renderList();
+    showToast('✅ 已导入 ' + imported.length + ' 条记录');
+  } catch (e) {
+    importFile.value = '';
+    showToast('导入失败：请选择本工具导出的 JSON 备份');
+  }
+};
+
 $('#btnDelete').onclick = function() {
   if (!editingId) return;
   const p = patients.find(p => p.id === editingId);
   if (!p) return;
+  const deletedPatient = { ...p };
+  const deletedIndex = patients.findIndex(patient => patient.id === p.id);
   showConfirm(
     '确认删除',
-    '确定要删除患者 <strong>' + escHtml(p.name) + '</strong> 的记录吗？此操作不可撤销。',
+    '确定要删除患者 <strong>' + escHtml(p.name) + '</strong> 的记录吗？删除后可在 6 秒内撤销。',
     async function() {
+      const previousPatients = patients;
       patients = patients.filter(p => p.id !== editingId);
-      await saveData();
+      if (!await saveData()) {
+        patients = previousPatients;
+        return;
+      }
       closeModal();
       renderList();
-      showToast('已删除');
+      showToast('已删除 ' + deletedPatient.name, {
+        actionLabel: '撤销',
+        onAction: async function() {
+          if (patients.some(patient => patient.id === deletedPatient.id)) return;
+          const previousPatients = patients;
+          const restored = [...patients];
+          restored.splice(Math.min(deletedIndex, restored.length), 0, deletedPatient);
+          patients = restored;
+          if (!await saveData()) {
+            patients = previousPatients;
+            return;
+          }
+          renderList();
+          showToast('已恢复 ' + deletedPatient.name);
+        },
+      });
     }
   );
 };
@@ -1198,12 +2114,15 @@ $('#btnParseDo').onclick = function() {
     $('#parseResults').innerHTML = '<p style="text-align:center;color:var(--color-text-tertiary);padding:20px;">未识别到患者信息，请检查内容格式</p>';
     return;
   }
-  let html = '<p style="font-size:13px;color:var(--color-text-secondary);margin-bottom:8px;">识别到 <b>' + results.length + '</b> 名患者，勾选要保存的：</p>';
+  let html = '<p class="parse-result-intro"><span>识别到 <b>' + results.length + '</b> 名患者</span><span class="parse-result-hint">保存前请逐项核对</span></p>';
   results.forEach((p, i) => {
-    html += '<label style="display:flex;align-items:center;gap:10px;background:var(--color-bg);border-radius:8px;padding:10px;margin-bottom:8px;cursor:pointer;">';
-    html += '<input type="checkbox" class="parse-check" data-idx="' + i + '" checked style="width:20px;height:20px;accent-color:var(--color-primary);">';
-    html += '<span style="font-weight:600;">' + escHtml(p.name) + '</span>';
-    if (p.admissionDate) html += '<span style="font-size:12px;color:var(--color-text-secondary);">📅 ' + p.admissionDate + '</span>';
+    p.duplicate = Boolean(findDuplicatePatient(p));
+    html += '<label class="parse-item' + (p.duplicate ? ' is-duplicate' : '') + '">';
+    html += '<input type="checkbox" class="parse-check" data-idx="' + i + '"' + (p.duplicate ? '' : ' checked') + '>';
+    html += '<span class="parse-name">' + escHtml(p.name) + '</span>';
+    if (p.gender) html += '<span class="parse-detail">' + p.gender + '</span>';
+    if (p.admissionDate) html += '<span class="parse-detail">◷ ' + formatDate(p.admissionDate) + '</span>';
+    if (p.duplicate) html += '<span class="parse-warning">疑似重复</span>';
     html += '</label>';
   });
   html += '<div style="display:flex;gap:8px;margin-top:8px;">';
@@ -1223,10 +2142,22 @@ $('#btnParseDo').onclick = function() {
     const selected = [];
     cbs.forEach(c => { if (c.checked) selected.push(results[parseInt(c.dataset.idx)]); });
     if (selected.length === 0) { showToast('请至少勾选一名患者'); return; }
+    const previousPatients = patients.map(patient => ({ ...patient }));
     selected.forEach(r => {
-      patients.unshift({ id: generateId(), name: r.name, gender: '男', admissionDate: r.admissionDate||'', notified: false, createdAt: new Date().toISOString() });
+      patients.unshift({
+        id: generateId(),
+        name: r.name,
+        gender: r.gender || '',
+        admissionDate: r.admissionDate || '',
+        notified: false,
+        createdAt: new Date().toISOString(),
+        notifiedAt: '',
+      });
     });
-    await saveData();
+    if (!await saveData()) {
+      patients = previousPatients;
+      return;
+    }
     $('#parseOverlay').style.display = 'none';
     renderList();
     showToast('✅ 已录入 ' + selected.length + ' 名患者');
@@ -1234,51 +2165,63 @@ $('#btnParseDo').onclick = function() {
 };
 
 function parsePatients(text) {
-  const results = [];
-  const seen = new Set();
-  const surnames = '张李王刘陈杨赵黄周吴徐孙马胡朱郭何罗高林郑梁谢唐许冯宋韩邓彭曹曾田萧潘袁蔡蒋于杜叶程魏苏吕丁任卢姚钟姜崔谭陆范汪廖石金贾韦夏傅方白邹孟熊秦邱江尹薛闫段雷侯龙史陶黎贺顾毛郝龚邵万钱严覃武戴莫孔向汤温康施文牛樊葛邢安齐易乔伍庞颜倪庄聂章鲁岳翟殷詹申欧耿关兰焦俞左柳甘祝包宁尚梅崔';
-  // 非名字用字（常见动词/虚词）
-  const badEnd = '的了是就这也那在和要可去会能行想排住安排通知道说有没让给帮把被比等因所从到着过';
+  const candidates = [];
+  const patterns = [
+    // 明确字段：姓名：张三丰
+    /姓名\s*[:：]\s*([\u3400-\u9fff·]{2,4})(?:\s*[,，、]\s*(男|女))?/g,
+    // 明确语义：安排一下张三丰，男 / 还有李四，女
+    /(?:患者|病人|安排(?:一下)?|还有|以及|加上|通知|收治|拟收|计划)\s*[:：]?\s*([\u3400-\u9fff·]{2,4})(?:\s*[,，、]\s*(男|女))?/g,
+    // 分句或新行开头：李四，女
+    /(?:^|[\n；;。])\s*(?:\d+\s*[.、)]\s*)?([\u3400-\u9fff·]{2,4})\s*[,，、]\s*(男|女)/g,
+  ];
 
-  // 策略1: 老/小 + 姓氏 如"老何""小王"
-  const prefixRe = /[老小大阿]([一-龥])/g;
-  let m;
-  while ((m = prefixRe.exec(text)) !== null) {
-    const name = m[0];
-    if (!seen.has(name) && badEnd.indexOf(name[1]) === -1) {
-      seen.add(name);
-      results.push({ name, admissionDate: findDate(text, m.index) });
+  patterns.forEach(pattern => {
+    let match;
+    while ((match = pattern.exec(text)) !== null) {
+      const name = match[1];
+      if (!looksLikePatientName(name)) continue;
+      const nameIndex = match.index + match[0].indexOf(name);
+      candidates.push({
+        name,
+        gender: match[2] || '',
+        admissionDate: findDate(text, nameIndex),
+        index: nameIndex,
+      });
     }
-  }
+  });
 
-  // 策略2: 姓氏 + 1个中文字（2字名，如"张三"）
-  const nameRe2 = new RegExp('([' + surnames + '])([一-龥])', 'g');
-  while ((m = nameRe2.exec(text)) !== null) {
-    const name = m[1] + m[2];
-    // 排除: 周+数字(周一~周日), 姓氏+常见非名用字
-    const bad2 = /^周[一二三四五六日天]$/;
-    if (!seen.has(name) && badEnd.indexOf(m[2]) === -1 && !bad2.test(name)) {
-      seen.add(name);
-      results.push({ name, admissionDate: findDate(text, m.index) });
+  candidates.sort((a, b) => a.index - b.index);
+  const resultByName = new Map();
+  candidates.forEach(candidate => {
+    const existing = resultByName.get(candidate.name);
+    if (!existing) {
+      resultByName.set(candidate.name, candidate);
+    } else {
+      if (!existing.gender && candidate.gender) existing.gender = candidate.gender;
+      if (!existing.admissionDate && candidate.admissionDate) existing.admissionDate = candidate.admissionDate;
     }
-  }
+  });
+  return [...resultByName.values()].map(({ index, ...patient }) => patient);
+}
 
-  // 策略3: 姓氏 + 2个中文字（3字名，避免和2字名重叠）
-  const nameRe3 = new RegExp('([' + surnames + '])([一-龥])([一-龥])', 'g');
-  while ((m = nameRe3.exec(text)) !== null) {
-    const name = m[1] + m[2] + m[3];
-    const name2 = m[1] + m[2]; // 前2字作为2字名
-    if (!seen.has(name) && !seen.has(name2) && badEnd.indexOf(m[2]) === -1 && badEnd.indexOf(m[3]) === -1) {
-      seen.add(name);
-      results.push({ name, admissionDate: findDate(text, m.index) });
-    }
-  }
-
-  return results;
+function looksLikePatientName(name) {
+  if (!/^[\u3400-\u9fff·]{2,4}$/.test(name)) return false;
+  if (/(主任|医生|护士|老师|教授|院长|患者|病人|入院|住院|通知|安排)$/.test(name)) return false;
+  if (/^周[一二三四五六日天]$/.test(name)) return false;
+  const commonSurnames = '赵钱孙李周吴郑王冯陈褚卫蒋沈韩杨朱秦尤许何吕施张孔曹严华金魏陶姜戚谢邹喻柏水窦章云苏潘葛奚范彭郎鲁韦昌马苗凤花方俞任袁柳鲍史唐费廉岑薛雷贺倪汤滕殷罗毕郝邬安常乐于时傅皮卞齐康伍余元卜顾孟平黄和穆萧尹姚邵湛汪祁毛禹狄米贝明臧计伏成戴谈宋茅庞熊纪舒屈项祝董梁杜阮蓝闵席季麻强贾路娄危江童颜郭梅盛林钟徐邱骆高夏蔡田樊胡凌霍虞万支柯昝管卢莫经房裘缪干解应宗丁宣邓郁单杭洪包诸左石崔吉龚程嵇邢裴陆荣翁荀羊甄曲封储靳井段富巫乌焦巴弓牧隗山谷车侯宓蓬全班仰秋仲伊宫宁仇栾暴甘厉戎祖武符刘景詹束龙叶幸司韶黎乔苍双闻莘党翟谭贡劳逄姬申扶堵冉宰郦雍桑桂濮牛寿边扈燕冀浦尚农温别庄晏柴瞿阎充慕连茹习宦艾鱼容向古易慎戈廖庾终暨居衡步都耿满弘匡国文寇广禄阙东欧沃利蔚越夔隆师巩厍聂晁勾敖融冷訾辛阚那简饶曾沙养鞠须丰巢关蒯相查后荆游竺权逯盖益桓公';
+  const compoundSurnames = ['欧阳','太史','端木','上官','司马','东方','独孤','南宫','万俟','闻人','夏侯','诸葛','尉迟','公羊','赫连','澹台','皇甫','宗政','濮阳','公冶','太叔','申屠','公孙','慕容','仲孙','钟离','长孙','宇文','司徒','鲜于','司空','闾丘','子车','亓官','司寇','巫马','公西','颛孙','壤驷','公良','漆雕','乐正','宰父','谷梁','拓跋','夹谷','轩辕','令狐','段干','百里','呼延','东郭','南门','羊舌','微生','梁丘','左丘','东门','西门'];
+  return commonSurnames.includes(name[0]) || compoundSurnames.some(surname => name.startsWith(surname));
 }
 
 function findDate(text, pos) {
-  const ctx = text.substring(Math.max(0,pos-30), Math.min(text.length,pos+60));
+  const before = text.slice(0, pos);
+  const after = text.slice(pos);
+  const previousBoundary = Math.max(before.lastIndexOf('\n'), before.lastIndexOf('。'), before.lastIndexOf('；'), before.lastIndexOf(';'));
+  const nextBoundaries = ['\n', '。', '；', ';']
+    .map(separator => after.indexOf(separator))
+    .filter(index => index >= 0);
+  const nextBoundary = nextBoundaries.length ? Math.min(...nextBoundaries) : Math.min(after.length, 100);
+  const ctx = text.substring(previousBoundary + 1, pos + nextBoundary);
   // 绝对日期: 2026-06-30 或 2026年6月30日
   let m = ctx.match(/(\d{4})[-/年](\d{1,2})[-/月](\d{1,2})/);
   if (m) return m[1] + '-' + m[2].padStart(2,'0') + '-' + m[3].padStart(2,'0');
@@ -1288,8 +2231,9 @@ function findDate(text, pos) {
     const now = new Date();
     const day = parseInt(m[1]);
     let d = new Date(now.getFullYear(), now.getMonth(), day);
-    if (d < now) d = new Date(now.getFullYear(), now.getMonth()+1, day);
-    return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(day).padStart(2,'0');
+    if (day < now.getDate()) d = new Date(now.getFullYear(), now.getMonth()+1, day);
+    if (d.getDate() !== day) return null;
+    return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
   }
   // 下周 + 星期几
   if (ctx.includes('下周一')) return getNextWeekday(1);
@@ -1335,8 +2279,9 @@ function getRelativeDate(days) {
 }
 function getNextWeekday(dayOfWeek) {
   const d = new Date();
-  const diff = (dayOfWeek + 7 - d.getDay()) % 7 || 7;
-  d.setDate(d.getDate() + diff);
+  const daysUntilNextMonday = d.getDay() === 0 ? 1 : 8 - d.getDay();
+  const offsetFromMonday = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
+  d.setDate(d.getDate() + daysUntilNextMonday + offsetFromMonday);
   return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
 }
 
@@ -1373,6 +2318,8 @@ document.addEventListener('keydown', function(e) {
   // Esc 关闭弹窗/搜索
   if (e.key === 'Escape') {
     if (modalOverlay.style.display === 'flex') { closeModal(); return; }
+    if ($('#parseOverlay').style.display === 'flex') { $('#parseOverlay').style.display = 'none'; return; }
+    if (dataOverlay.style.display === 'flex') { closeDataModal(); return; }
     if (selectedIds.size > 0) { clearSelection(); return; }
     if (searchBar.classList.contains('active')) {
       searchBar.classList.remove('active');
