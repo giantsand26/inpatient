@@ -1237,8 +1237,26 @@ function parsePatients(text) {
   const results = [];
   const seen = new Set();
   const surnames = '张李王刘陈杨赵黄周吴徐孙马胡朱郭何罗高林郑梁谢唐许冯宋韩邓彭曹曾田萧潘袁蔡蒋于杜叶程魏苏吕丁任卢姚钟姜崔谭陆范汪廖石金贾韦夏傅方白邹孟熊秦邱江尹薛闫段雷侯龙史陶黎贺顾毛郝龚邵万钱严覃武戴莫孔向汤温康施文牛樊葛邢安齐易乔伍庞颜倪庄聂章鲁岳翟殷詹申欧耿关兰焦俞左柳甘祝包宁尚梅崔';
+  const compoundSurnames = [
+    '欧阳', '太史', '端木', '上官', '司马', '东方', '独孤', '南宫', '万俟',
+    '闻人', '夏侯', '诸葛', '尉迟', '公羊', '赫连', '澹台', '皇甫', '宗政',
+    '濮阳', '淳于', '单于', '长孙', '慕容', '宇文', '令狐', '仲孙', '轩辕',
+    '司徒', '司空', '申屠', '公孙', '钟离', '拓跋', '呼延', '百里', '东郭',
+    '南门', '东门', '左丘', '梁丘', '谷梁', '第五'
+  ];
   // 非名字用字（常见动词/虚词）
   const badEnd = '的了是就这也那在和要可去会能行想排住安排通知道说有没让给帮把被比等因所从到着过';
+
+  function addName(name, pos, givenName) {
+    if (!seen.has(name) && [...givenName].every(char => badEnd.indexOf(char) === -1)) {
+      seen.add(name);
+      results.push({ name, admissionDate: findDate(text, pos) });
+    }
+  }
+
+  function isPartOfCompoundSurname(pos) {
+    return compoundSurnames.some(surname => text.startsWith(surname, pos) || (pos > 0 && text.startsWith(surname, pos - 1)));
+  }
 
   // 策略1: 老/小 + 姓氏 如"老何""小王"
   const prefixRe = /[老小大阿]([一-龥])/g;
@@ -1251,24 +1269,32 @@ function parsePatients(text) {
     }
   }
 
-  // 策略2: 姓氏 + 1个中文字（2字名，如"张三"）
+  // 策略2: 复姓 + 1或2个中文字，如“令狐冲”“欧阳娜娜”
+  const compoundSurnameRe = new RegExp('(' + compoundSurnames.join('|') + ')([一-龥])([一-龥])?', 'g');
+  while ((m = compoundSurnameRe.exec(text)) !== null) {
+    const name = m[0];
+    const givenName = m[2] + (m[3] || '');
+    addName(name, m.index, givenName);
+  }
+
+  // 策略3: 姓氏 + 1个中文字（2字名，如“张三”）
   const nameRe2 = new RegExp('([' + surnames + '])([一-龥])', 'g');
   while ((m = nameRe2.exec(text)) !== null) {
     const name = m[1] + m[2];
     // 排除: 周+数字(周一~周日), 姓氏+常见非名用字
     const bad2 = /^周[一二三四五六日天]$/;
-    if (!seen.has(name) && badEnd.indexOf(m[2]) === -1 && !bad2.test(name)) {
+    if (!isPartOfCompoundSurname(m.index) && !seen.has(name) && badEnd.indexOf(m[2]) === -1 && !bad2.test(name)) {
       seen.add(name);
       results.push({ name, admissionDate: findDate(text, m.index) });
     }
   }
 
-  // 策略3: 姓氏 + 2个中文字（3字名，避免和2字名重叠）
+  // 策略4: 姓氏 + 2个中文字（3字名，避免和2字名重叠）
   const nameRe3 = new RegExp('([' + surnames + '])([一-龥])([一-龥])', 'g');
   while ((m = nameRe3.exec(text)) !== null) {
     const name = m[1] + m[2] + m[3];
     const name2 = m[1] + m[2]; // 前2字作为2字名
-    if (!seen.has(name) && !seen.has(name2) && badEnd.indexOf(m[2]) === -1 && badEnd.indexOf(m[3]) === -1) {
+    if (!isPartOfCompoundSurname(m.index) && !seen.has(name) && !seen.has(name2) && badEnd.indexOf(m[2]) === -1 && badEnd.indexOf(m[3]) === -1) {
       seen.add(name);
       results.push({ name, admissionDate: findDate(text, m.index) });
     }
